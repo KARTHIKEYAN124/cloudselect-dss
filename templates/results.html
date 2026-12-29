@@ -31,6 +31,7 @@
     <div><dt>Storage capacity</dt><dd>{{ workload.storage_capacity }} {{ workload.storage_unit }}</dd></div>
     <div><dt>Monthly outbound traffic</dt><dd>{{ workload.outbound_traffic }} {{ workload.traffic_unit }}</dd></div>
     <div><dt>Monthly runtime</dt><dd>{{ workload.monthly_runtime }} hours</dd></div>
+    <div><dt>Monthly billable disk operations</dt><dd>{{ workload.monthly_disk_operations if workload.monthly_disk_operations is not none else "Not supplied" }}</dd></div>
     {% if workload.notes %}<div class="wide"><dt>Workload notes</dt><dd>{{ workload.notes }}</dd></div>{% endif %}
   </dl>
 </div>
@@ -69,6 +70,45 @@
   </section>
 {% endif %}
 
+{% if decision.outcome not in ("confirmed", "tie") %}
+  {% if decision.best_effort %}
+  <section class="panel" aria-labelledby="best-effort-title">
+    <h2 id="best-effort-title">Best-effort option — not a confirmed recommendation</h2>
+    {% if decision.best_effort.leaders | length > 1 %}
+    <p>Best-effort tie: {{ decision.best_effort.leaders | map(attribute="name") | join(", ") }}</p>
+    {% else %}
+    <p><strong><span class="dot {{ provider_class(decision.best_effort.winner) }}"></span>{{ decision.best_effort.winner.name }}</strong></p>
+    {% endif %}
+    {% if decision.best_effort.basis == "weighted evidence" %}
+    <p>Partial weighted score: {{ decision.best_effort.score_display }} / 5, based on {{ decision.best_effort.coverage_percent }}% of the positively weighted criteria with usable evidence.</p>
+    {% else %}
+    <p>
+      {% if decision.best_effort.winner.cost_estimate.complete %}
+      Complete scoped estimate: USD {{ "%.2f"|format(decision.best_effort.winner.cost_estimate.total) }}.
+      {% else %}
+      Known cost subtotal: USD {{ "%.2f"|format(decision.best_effort.winner.cost_estimate.partial_subtotal) }}; missing charges may change the ordering.
+      {% endif %}
+    </p>
+    {% endif %}
+    {% if decision.best_effort.winner.failures or decision.best_effort.winner.unknown_constraints or decision.best_effort.winner.capacity_checks %}
+    <ul>
+      {% for failure in decision.best_effort.winner.failures %}<li>{{ failure }}</li>{% endfor %}
+      {% for reason in decision.best_effort.winner.unknown_constraints %}<li>{{ reason }}</li>{% endfor %}
+      {% for check in decision.best_effort.winner.capacity_checks if check.status != "met" %}
+      <li>{{ check.required }} {{ check.unit }} required; {{ "unknown" if check.available is none else check.available ~ " available" }}.</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <p class="hint">This comparison aid may fail hard rules or rely on incomplete evidence. Review every failure and unresolved cost or criterion before choosing.</p>
+  </section>
+  {% elif decision.outcome not in ("confirmed", "tie") %}
+  <section class="panel" aria-labelledby="best-effort-title">
+    <h2 id="best-effort-title">No comparable best-effort option</h2>
+    <p>No positively weighted criterion has enough comparable evidence to select an option. Review the cost and evidence details below.</p>
+  </section>
+  {% endif %}
+{% endif %}
+
 <section class="panel">
   <h2>Decision outcome</h2>
   <p class="hint">Only confirmed candidates receive a rank. Exact scores can differ even when the displayed scores match.</p>
@@ -104,6 +144,11 @@
   <h2>Monthly cost breakdown</h2>
   <p class="hint">Catalog {{ scope.catalog_version }} · Pricing {{ scope.pricing_version }} · {{ scope.destination }}.
     Scoped USD estimates can differ from actual invoices. Totals and subtotals are rounded once to cents.</p>
+  {% if live_pricing %}
+  <p class="hint">Live provider rates are cached for up to one hour. Failed lookups are shown as unavailable; snapshot rates are not substituted. Live evaluation exports are marked non-replayable.</p>
+  {% else %}
+  <p class="hint">Using the bundled pricing snapshot. Set CLOUDSELECT_LIVE_PRICING=1 to request current public provider rates.</p>
+  {% endif %}
   {% for item in decision.results %}
     {% set cost = item.cost_estimate %}
     {% if cost %}

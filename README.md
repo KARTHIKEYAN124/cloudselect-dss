@@ -9,8 +9,11 @@ and shows which alternatives can be ranked and why.
 The objective is a reproducible comparison, with explicit missing evidence,
 documented preference weights, and sensitivity analysis. The compared options
 are AWS EC2 `t3.medium`, Azure VM `B2s`, and Google Compute Engine `e2-medium`.
-CloudSelect runs locally with Python and a browser. Evaluations use local data
-and require no cloud accounts, API keys, external authentication, or database.
+CloudSelect runs locally with Python and a browser. Live public pricing is
+enabled by default: Azure uses its public Retail Prices API, AWS uses the
+filtered Price List API and local AWS credentials, and Google Cloud uses ADC.
+The catalog currently contains only these three VM sizes; live pricing does not
+discover additional sizes.
 
 ## Capabilities
 
@@ -79,6 +82,23 @@ $env:PORT="5088"
 
 Open [CloudSelect on loopback](http://127.0.0.1:5088). Stop with **Ctrl+C**.
 
+### Configure live pricing credentials
+
+Azure retail prices are public. For AWS, configure the normal AWS credential
+chain with read-only `pricing:GetProducts` permission; set `AWS_PROFILE` to a
+profile configured outside the source tree if needed. For Google Cloud, install
+and configure `gcloud`, then run:
+
+```sh
+gcloud auth application-default login --scopes=https://www.googleapis.com/auth/cloud-billing.readonly
+```
+
+Do not put access keys or OAuth tokens in source files or paste them into the
+app. Provider lookup failures are shown as unavailable rates, never replaced by
+the bundled snapshot. Results cache live quotes for up to one hour. For offline
+use, set `CLOUDSELECT_LIVE_PRICING=0` before starting Flask; those results use
+the dated bundled snapshot instead.
+
 For subsequent startup on macOS or Linux:
 
 ```bash
@@ -106,8 +126,8 @@ is running and that the host and port match the terminal output.
 
 Prepare dependencies on a connected matching OS, CPU architecture and Python
 version, then install from the [offline wheelhouse](docs/STANDALONE_INSTALLATION.md#offline-use).
-Ordinary evaluations use local data. The optional Google Fonts stylesheet falls
-back to system fonts offline.
+Set `CLOUDSELECT_LIVE_PRICING=0` for offline evaluations. The optional Google
+Fonts stylesheet falls back to system fonts offline.
 
 Download evaluation JSON from Results and run
 `python -m scripts.verify_evaluation path/to/cloudselect-evaluation-v1.json`.
@@ -118,13 +138,17 @@ the software fingerprint reflects the new source.
 ## Data and limitations
 
 The [capacity catalog](data/catalog.v1.json) and [pricing snapshot](data/pricing.v1.json)
-contain dated observations, regions, units, and source URLs. Results are scoped
-estimates. Azure SSD operations, AWS egress billing assumptions, and deployment
-certification applicability remain unresolved. The current evidence cannot
-support a complete five-criterion real-provider recommendation. Synthetic
-records demonstrate mathematics and verification. Local latency measurements
-apply to the test computer. Neither is provider performance evidence. One-way
-sensitivity describes a single weight varying at a time.
+contain dated observations, regions, units, and source URLs. Live lookup covers
+the currently catalogued SKUs only. Input limits are 100 vCPU, 128 GiB RAM, and
+20,000 GB storage, but larger requests can still fail capacity checks because
+the catalog does not yet include larger sizes. Live exports preserve quote
+lines and sources but are explicitly non-replayable; snapshot exports remain
+replayable with matching software and files. Results are scoped estimates.
+Deployment certification applicability and non-cost provider observations
+remain unresolved. Synthetic records demonstrate mathematics and verification.
+Local latency measurements apply to the test computer. Neither is provider
+performance evidence. One-way sensitivity describes a single weight varying
+at a time.
 
 ## Documentation
 

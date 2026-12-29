@@ -6,15 +6,17 @@ from dss.data import CRITERIA
 from dss.rubrics import evaluate_rubric
 
 
-def comparable_costs(results: list[dict]) -> dict:
-    """Find complete, capacity-matched costs in one shared scope."""
+def comparable_costs(results: list[dict], *, require_capacity: bool = True) -> dict:
+    """Find complete costs in one shared scope, optionally requiring verified capacity."""
     groups = {}
     for item in results:
         estimate = item["cost_estimate"]
         capacity = item["capacity_checks"]
         if estimate is None or not estimate.complete or not capacity:
             continue
-        if not all(check["status"] == "met" and check["evidence"] == "verified" for check in capacity):
+        if require_capacity and not all(
+            check["status"] == "met" and check["evidence"] == "verified" for check in capacity
+        ):
             continue
         billing = item.get("pricing_scope", {})
         scope = (estimate.catalog_version, estimate.pricing_version, estimate.destination, estimate.exclusions,
@@ -24,9 +26,9 @@ def comparable_costs(results: list[dict]) -> dict:
     return next(iter(groups.values())) if len(groups) == 1 else {}
 
 
-def cost_ratings(results: list[dict]) -> dict[str, dict]:
-    """Anchor a relative cost score using complete, capacity-matched comparisons."""
-    group = comparable_costs(results)
+def cost_ratings(results: list[dict], *, require_capacity: bool = True) -> dict[str, dict]:
+    """Anchor a relative cost score using complete costs in a shared scope."""
+    group = comparable_costs(results, require_capacity=require_capacity)
     if len(group) < 2:
         return {}
     low, high = min(group.values()), max(group.values())

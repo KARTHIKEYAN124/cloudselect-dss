@@ -12,6 +12,40 @@ def test_weights_must_sum_to_100():
     assert abs(sum(fractions.values()) - 1) < 1e-9
 
 
+def test_cost_only_best_effort_is_shown_when_hard_budget_excludes_everyone():
+    form = {
+        **SCENARIOS["A"]["form"],
+        "max_budget": "40",
+        "weight_cost": "100",
+        "weight_security": "0",
+        "weight_scalability": "0",
+        "weight_performance": "0",
+        "weight_ease": "0",
+    }
+    decision = run_decision(form)
+    assert decision["outcome"] == "excluded"
+    assert decision["best_effort"]["basis"] == "weighted evidence"
+    assert decision["best_effort"]["coverage_percent"] == "100.00"
+    assert decision["best_effort"]["winner"]["id"] == "aws_t3_medium"
+    assert decision["best_effort"]["winner"]["failures"]
+
+
+def test_best_effort_exposes_only_the_positive_weight_evidence_it_can_support():
+    form = {
+        **SCENARIOS["A"]["form"],
+        "max_budget": "40",
+        "weight_cost": "32",
+        "weight_security": "68",
+        "weight_scalability": "0",
+        "weight_performance": "0",
+        "weight_ease": "0",
+    }
+    decision = run_decision(form)
+    assert decision["best_effort"]["coverage_percent"] == "32.00"
+    assert decision["best_effort"]["criteria"] == ("cost",)
+    assert decision["best_effort"]["winner"]["id"] == "aws_t3_medium"
+
+
 def test_weights_reject_invalid_total():
     try:
         normalise_weights(

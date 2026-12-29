@@ -83,6 +83,8 @@ def verify(content: bytes, *, historical=True) -> str:
         record = read_evaluation(content)
     except (ValueError, RecursionError):
         return "invalid"
+    if record.get("pricing_mode") == "live_non_replayable":
+        return "unavailable"
     try:
         recomputed = installed_candidate(record)
         if recomputed is None and historical:

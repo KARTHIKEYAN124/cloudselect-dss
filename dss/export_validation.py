@@ -34,8 +34,8 @@ def texts(value, path):
         check_text(entry, path)
 
 
-def integer(value, path):
-    require(type(value) is int and value > 0, path, "expected a positive integer")
+def integer(value, path, *, minimum=1):
+    require(type(value) is int and value >= minimum, path, "expected a whole number in the supported range")
     return value
 
 
@@ -83,10 +83,13 @@ def validate_inputs(inputs):
             and type(inputs["estimation_month_hours"]) is int
             and inputs["estimation_month_hours"] == ESTIMATION_MONTH_HOURS,
             "inputs", "unsupported workload revision")
-    check_fields(inputs["workload"], "workload", set(DEFAULT_WORKLOAD_FORM))
+    check_fields(inputs["workload"], "workload", set(DEFAULT_WORKLOAD_FORM) - {"monthly_disk_operations"},
+                 {"monthly_disk_operations"})
     for field in WORKLOAD_FIELDS:
+        if field.optional and inputs["workload"].get(field.name) is None:
+            continue
         if field.step == "1":
-            integer(inputs["workload"][field.name], field.name)
+            integer(inputs["workload"][field.name], field.name, minimum=int(field.minimum))
         else:
             decimal(inputs["workload"][field.name], field.name)
     workload = parse_workload(inputs["workload"])

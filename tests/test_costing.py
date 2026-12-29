@@ -148,6 +148,15 @@ def test_unknown_disk_rates_and_unknown_operations_are_not_zero():
     assert line(azure, "Standard SSD boot and data operations").amount is None
 
 
+def test_supplied_disk_operations_are_included_in_azure_monthly_cost():
+    azure = estimate(1, monthly_disk_operations="25000")
+    operations = line(azure, "Standard SSD boot and data operations")
+    assert operations.quantity == Decimal("2.5")
+    assert operations.rate == Decimal("0.002")
+    assert operations.amount == Decimal("0.0050")
+    assert azure.complete and azure.total == Decimal("55.75")
+
+
 @pytest.mark.parametrize(("cap", "eligible"), [("61.85", False), ("61.86", True), ("61.87", True)])
 def test_complete_scoped_budget_and_equality(cap, eligible):
     alternative = load_priced_alternatives()[2]

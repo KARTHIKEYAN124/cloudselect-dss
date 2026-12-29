@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import json
 import os
+import time
+from functools import lru_cache
 
 from flask import Flask, Response, redirect, render_template, request, url_for
 
@@ -10,13 +13,36 @@ from dss.engine import run_decision
 from dss.export import canonical_json, digest, evaluation_record, matches_digest, snapshot_files
 from dss.scenarios import ALL_SCENARIOS, SCENARIOS, WORKLOAD_SCENARIOS, run_all_scenarios
 from dss.cost_sensitivity import allowance_study, candidate_set_study
-from dss.pricing import load_priced_alternatives
+from dss.live_pricing import LivePricingError, refresh_live_pricing
+from dss.pricing import load_priced_alternatives, load_pricing
 from dss.scoring import WEIGHT_TOTAL, WEIGHT_TOTAL_TOLERANCE
 from dss.workload import DEFAULT_WORKLOAD_FORM, ESTIMATION_MONTH_HOURS, UNIT_BYTES, WORKLOAD_FIELDS
 
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("CLOUDSELECT_SECRET_KEY") or None
+app.config["LIVE_PRICING"] = os.environ.get("CLOUDSELECT_LIVE_PRICING", "1") != "0"
+
+
+@lru_cache(maxsize=4)
+def _cached_live_pricing(catalog_snapshot: bytes, pricing_snapshot: bytes, _refresh_window: int) -> bytes:
+    current_window = int(time.time() // 3600)
+    if _refresh_window != current_window:
+        return _cached_live_pricing(catalog_snapshot, pricing_snapshot, current_window)
+    catalog = load_catalog(content=catalog_snapshot)
+    book = load_pricing(content=pricing_snapshot)
+    return canonical_json(refresh_live_pricing(catalog, book))
+
+
+def evaluation_pricing():
+    catalog, book, fingerprints = snapshot_files()
+    if app.config["LIVE_PRICING"]:
+        live_book = _cached_live_pricing(
+            canonical_json(catalog), canonical_json(book), int(time.time() // 3600),
+        )
+        book = json.loads(live_book)
+        fingerprints = {**fingerprints, "pricing": digest(live_book)}
+    return catalog, book, fingerprints
 
 
 def form_from_request() -> dict:
@@ -73,13 +99,15 @@ def compare():
 def results():
     form = form_from_request()
     try:
-        catalog, book, fingerprints = snapshot_files()
+        catalog, book, fingerprints = evaluation_pricing()
         alternatives = load_priced_alternatives(catalog, book)
         decision = run_decision(form, alternatives)
+    except LivePricingError as error:
+        return render_requirements(form, error=str(error), status=503)
     except ValueError as error:
         # Re-render the form with the user's input intact instead of losing it.
         return render_requirements(form, error=str(error), status=400)
-    return render_results(form, alternatives, decision, fingerprints)
+    return render_results(form, alternatives, decision, fingerprints, live_pricing=app.config["LIVE_PRICING"])
 
 
 @app.post("/evaluation/export")
@@ -88,9 +116,14 @@ def export_evaluation():
     form.pop("workload_notes")
     form.pop("scenario")
     try:
-        catalog, book, fingerprints = snapshot_files()
+        catalog, book, fingerprints = evaluation_pricing()
         decision = run_decision(form, load_priced_alternatives(catalog, book))
-        content = canonical_json(evaluation_record(decision, fingerprints=fingerprints))
+        content = canonical_json(evaluation_record(
+            decision, fingerprints=fingerprints, live_pricing=app.config["LIVE_PRICING"],
+        ))
+    except LivePricingError as error:
+        return Response(str(error), status=503, mimetype="text/plain",
+                        headers={"Cache-Control": "no-store"})
     except ValueError:
         return Response("Invalid evaluation inputs. Check the workload and weights.", status=400,
                         mimetype="text/plain", headers={"Cache-Control": "no-store"})
@@ -109,16 +142,22 @@ def scenario(key: str):
     spec = ALL_SCENARIOS.get(key.upper())
     if not spec:
         return redirect(url_for("evaluation"))
-    catalog, book, fingerprints = snapshot_files()
-    alternatives = load_priced_alternatives(catalog, book)
-    form = spec["form"]
-    return render_results(form, alternatives, run_decision(form, alternatives), fingerprints, spec)
+    try:
+        catalog, book, fingerprints = evaluation_pricing()
+        alternatives = load_priced_alternatives(catalog, book)
+        form = spec["form"]
+        return render_results(
+            form, alternatives, run_decision(form, alternatives), fingerprints, spec,
+            live_pricing=app.config["LIVE_PRICING"],
+        )
+    except LivePricingError as error:
+        return render_requirements(spec["form"], error=str(error), status=503)
 
 
-def render_results(form, alternatives, decision, fingerprints, scenario_meta=None):
-    record = evaluation_record(decision, fingerprints=fingerprints)
+def render_results(form, alternatives, decision, fingerprints, scenario_meta=None, *, live_pricing=False):
+    record = evaluation_record(decision, fingerprints=fingerprints, live_pricing=live_pricing)
     return render_template(
-        "results.html", form=form, decision=decision, scenario_meta=scenario_meta,
+        "results.html", form=form, decision=decision, scenario_meta=scenario_meta, live_pricing=live_pricing,
         sensitivity=record["sensitivity"], evaluation_digest=digest(canonical_json(record)),
         candidate_sets=candidate_set_study(decision),
         allowances=allowance_study(form, alternatives, decision),
@@ -127,8 +166,14 @@ def render_results(form, alternatives, decision, fingerprints, scenario_meta=Non
 
 @app.route("/evaluation")
 def evaluation():
-    return render_template("evaluation.html", scenarios=run_all_scenarios(WORKLOAD_SCENARIOS),
-                           historical=run_all_scenarios(SCENARIOS))
+    try:
+        catalog, book, _ = evaluation_pricing()
+        alternatives = load_priced_alternatives(catalog, book)
+        scenarios = run_all_scenarios(WORKLOAD_SCENARIOS, alternatives)
+        historical = run_all_scenarios(SCENARIOS, alternatives)
+    except LivePricingError as error:
+        return render_requirements(form_from_request(), error=str(error), status=503)
+    return render_template("evaluation.html", scenarios=scenarios, historical=historical)
 
 
 @app.errorhandler(404)

@@ -62,7 +62,8 @@ $env:PORT='5088'
 
 Open [the local app](http://127.0.0.1:5088) and verify scenario D and its JSON
 download. Stop the server with Ctrl+C. Port 5088 can be replaced with another
-unused local port. No cloud account, database or API credentials are required.
+unused local port. Live pricing uses the local AWS profile and Google ADC when
+available; Azure pricing is public. See the [README live pricing setup](../README.md#configure-live-pricing-credentials).
 
 ## Offline use
 
@@ -93,7 +94,9 @@ Rehearse startup and the scenario D download on the actual machine while
 disconnected. If the wheel download reports an unavailable binary, prepare the
 wheelhouse on a matching supported environment before the handoff.
 
-The decision engine loads its evidence locally. The UI can request Google Fonts
+To run entirely offline with the bundled pricing snapshot, set
+`CLOUDSELECT_LIVE_PRICING=0` before starting Flask. The decision engine loads
+its evidence locally. The UI can request Google Fonts
 when online and uses fallback fonts without that connection. The saved JSON,
 CSV and SVG evidence can be viewed without a server. Replay of a downloaded
 record from the matching ZIP revision works locally. Replaying a historical

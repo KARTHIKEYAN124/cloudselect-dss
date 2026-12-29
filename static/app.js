@@ -54,8 +54,9 @@
     if (!validWeights) {
       statusEl.textContent = `Enter a weight between 0 and ${target}% for every criterion.`;
     } else if (ok) {
-      statusEl.textContent = sum === target ? "Weights add up to 100%. Ready to rank."
-        : `Weights are within ${tolerance} percentage points of ${target}%. Ready to rank.`;
+      statusEl.textContent = sum === target
+        ? "Weights add up to 100%. Workload, budget, and evidence are checked after submission."
+        : `Weights are within ${tolerance} percentage points of ${target}%. Workload, budget, and evidence are checked after submission.`;
     } else if (sum < target) {
       statusEl.textContent = `${Math.round((target - sum) * 100) / 100}% left to allocate.`;
     } else {

@@ -99,8 +99,10 @@ def matches_digest(expected: str, content: bytes) -> bool:
     return expected.isascii() and hmac.compare_digest(expected, digest(content))
 
 
-def evaluation_record(decision: dict, *, synthetic: bool = False, fingerprints: dict | None = None) -> dict:
-    """Build a reproducible snapshot from the evidence decision only."""
+def evaluation_record(
+    decision: dict, *, synthetic: bool = False, fingerprints: dict | None = None, live_pricing: bool = False,
+) -> dict:
+    """Build an evidence record, marking live-priced records as non-replayable."""
     if decision["mode"] != "evidence" or not decision["results"]:
         raise ValueError("An evidence evaluation with alternatives is required.")
     inputs = decision["inputs"]
@@ -109,6 +111,7 @@ def evaluation_record(decision: dict, *, synthetic: bool = False, fingerprints: 
         key: exact_decimal(getattr(workload, key)) if isinstance(getattr(workload, key), float)
         else getattr(workload, key)
         for key in DEFAULT_WORKLOAD_FORM
+        if key != "monthly_disk_operations" or workload.monthly_disk_operations is not None
     }
     sources = decision["results"][0]
     # Scenario text, raw request fields and workload notes never enter the record or input hash.
@@ -126,7 +129,7 @@ def evaluation_record(decision: dict, *, synthetic: bool = False, fingerprints: 
                                                         else digest(path.read_bytes()))}
         for label, path in (("catalog", CATALOG_FILE), ("pricing", PRICING_FILE))
     }
-    return {
+    record = {
         "schema": SCHEMA, "evidence_kind": "synthetic_functional" if synthetic else "provider_catalog_evaluation",
         "software_sha256": software_revision(),
         "inputs_sha256": hashlib.sha256(canonical_json(effective_inputs)).hexdigest(),
@@ -138,6 +141,9 @@ def evaluation_record(decision: dict, *, synthetic: bool = False, fingerprints: 
         "alternatives": [alternative_record(item) for item in decision["results"]],
         "sensitivity": analyze_weights(decision),
     }
+    if live_pricing:
+        record["pricing_mode"] = "live_non_replayable"
+    return record
 
 
 def read_evaluation(content: bytes) -> dict:
@@ -146,13 +152,17 @@ def read_evaluation(content: bytes) -> dict:
     expected = {"schema", "evidence_kind", "software_sha256", "inputs_sha256", "inputs", "snapshots",
                 "billing_scope", "assumptions", "outcome", "winner_id", "recommendation_ids",
                 "alternatives", "sensitivity"}
-    if (not isinstance(record, dict) or set(record) != expected or record["schema"] != SCHEMA
+    optional = {"pricing_mode"}
+    if (not isinstance(record, dict) or not expected <= record.keys() <= expected | optional
+            or record["schema"] != SCHEMA
             or record["evidence_kind"] not in ("provider_catalog_evaluation", "synthetic_functional")
             or record["outcome"] not in ("confirmed", "tie", "excluded", "provisional")
             or not isinstance(record["inputs"], dict)
             or not isinstance(record["alternatives"], list) or not record["alternatives"]
             or not isinstance(record["sensitivity"], list)):
         raise ValueError("Unsupported evaluation record.")
+    if "pricing_mode" in record and record["pricing_mode"] != "live_non_replayable":
+        raise ValueError("Unsupported pricing mode.")
     if canonical_json(record) != content:
         raise ValueError("Expected canonical evaluation bytes.")
     if hashlib.sha256(canonical_json(record["inputs"])).hexdigest() != record["inputs_sha256"]:

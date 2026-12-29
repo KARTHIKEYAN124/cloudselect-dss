@@ -143,8 +143,13 @@ def estimate_monthly_cost(workload: Workload, alternative: dict) -> CostEstimate
             *egress_charges(workload, profile["egress"]),
         ]
         for item in profile["additional"]:
-            lines.append(charge(item["name"], None, "10,000 operations", item["price"],
-                                "Billable I/O was not supplied by the workload model."))
+            operations = workload.monthly_disk_operations
+            quantity = Decimal(operations) / Decimal(10_000) if operations is not None else None
+            assumptions = (
+                "Monthly billable disk operations supplied by the workload model."
+                if operations is not None else "Monthly billable disk operations were not supplied."
+            )
+            lines.append(charge(item["name"], quantity, "10,000 operations", item["price"], assumptions))
         conditions = profile["conditions"]
 
     known = [line.amount for line in lines if line.amount is not None]

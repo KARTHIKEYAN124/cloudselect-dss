@@ -10,10 +10,15 @@ from dss.workload import DEFAULT_WORKLOAD_FORM, WORKLOAD_FIELDS, Workload, parse
 def test_workload_defaults_and_optional_notes():
     workload = parse_workload(DEFAULT_WORKLOAD_FORM)
     assert workload == Workload(2, 4, 100, "GB", 200, "GB", 730)
+    assert workload.monthly_disk_operations is None
     assert parse_workload({**DEFAULT_WORKLOAD_FORM, "workload_notes": "  context "}).notes == "context"
 
 
-@pytest.mark.parametrize("name", DEFAULT_WORKLOAD_FORM)
+@pytest.mark.parametrize(
+    "name",
+    [field.name for field in WORKLOAD_FIELDS if not field.optional]
+    + [field.unit_field for field in WORKLOAD_FIELDS if field.unit_field],
+)
 def test_all_workload_quantities_and_units_are_required(name):
     fields = {key: value for key, value in DEFAULT_WORKLOAD_FORM.items() if key != name}
     with pytest.raises(ValueError):
@@ -57,6 +62,13 @@ def test_zero_traffic_and_actual_calendar_month_runtime():
         **DEFAULT_WORKLOAD_FORM, "outbound_traffic": 0, "traffic_unit": "GiB", "monthly_runtime": 744,
     })
     assert (workload.outbound_traffic, workload.traffic_unit, workload.monthly_runtime) == (0, "GiB", 744)
+
+
+def test_disk_operations_are_optional_nonnegative_whole_numbers():
+    assert parse_workload(DEFAULT_WORKLOAD_FORM).monthly_disk_operations is None
+    assert parse_workload({**DEFAULT_WORKLOAD_FORM, "monthly_disk_operations": "0"}).monthly_disk_operations == 0
+    with pytest.raises(ValueError, match="whole number"):
+        parse_workload({**DEFAULT_WORKLOAD_FORM, "monthly_disk_operations": "1.5"})
 
 
 def capacity_fixture():

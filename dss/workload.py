@@ -21,14 +21,17 @@ class WorkloadField:
     step: str = "any"
     unit: str = ""
     unit_field: str = ""
+    optional: bool = False
 
 
 WORKLOAD_FIELDS = (
-    WorkloadField("min_vcpu", "Minimum vCPU", 1, 1024, "2", step="1"),
-    WorkloadField("min_ram_gib", "Minimum RAM", 0.25, 16_384, "4", unit="GiB"),
-    WorkloadField("storage_capacity", "Storage capacity", 1, 1_000_000, "100", unit_field="storage_unit"),
+    WorkloadField("min_vcpu", "Minimum vCPU", 1, 100, "2", step="1"),
+    WorkloadField("min_ram_gib", "Minimum RAM", 0.25, 128, "4", unit="GiB"),
+    WorkloadField("storage_capacity", "Storage capacity", 1, 20_000, "100", unit_field="storage_unit"),
     WorkloadField("outbound_traffic", "Monthly outbound traffic", 0, 10_000_000, "200", unit_field="traffic_unit"),
     WorkloadField("monthly_runtime", "Monthly runtime", 1, 744, str(ESTIMATION_MONTH_HOURS), unit="hours"),
+    WorkloadField("monthly_disk_operations", "Monthly billable disk operations", 0, 1_000_000_000_000, "",
+                  step="1", unit="operations", optional=True),
 )
 DEFAULT_WORKLOAD_FORM = {
     **{field.name: field.default for field in WORKLOAD_FIELDS},
@@ -46,6 +49,7 @@ class Workload:
     traffic_unit: CapacityUnit
     monthly_runtime: float
     notes: str = ""
+    monthly_disk_operations: int | None = None
 
     @property
     def storage_gib(self) -> float:
@@ -56,7 +60,11 @@ def parse_workload(form: Mapping[str, object]) -> Workload:
     quantities = {}
     units = {}
     for field in WORKLOAD_FIELDS:
-        value = parse_number(form.get(field.name, ""), field.label)
+        raw_value = form.get(field.name, "")
+        if field.optional and (raw_value is None or str(raw_value).strip() == ""):
+            quantities[field.name] = None
+            continue
+        value = parse_number(raw_value, field.label)
         if not field.minimum <= value <= field.maximum:
             raise ValueError(f"{field.label} must be between {field.minimum:g} and {field.maximum:g}.")
         if field.step == "1" and not value.is_integer():
@@ -76,5 +84,6 @@ def parse_workload(form: Mapping[str, object]) -> Workload:
         outbound_traffic=quantities["outbound_traffic"],
         traffic_unit=units["traffic_unit"],
         monthly_runtime=quantities["monthly_runtime"],
+        monthly_disk_operations=quantities["monthly_disk_operations"],
         notes=str(form.get("workload_notes", "")).strip(),
     )

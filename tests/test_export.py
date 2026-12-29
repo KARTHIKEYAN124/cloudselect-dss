@@ -12,6 +12,7 @@ from dss.export import canonical_json, evaluation_record, read_evaluation
 from dss.pricing import load_priced_alternatives
 from dss.scenarios import WORKLOAD_SCENARIOS
 from dss.workload import DEFAULT_WORKLOAD_FORM
+from scripts.verify_evaluation import verify
 from test_mcda import FORM, synthetic
 
 
@@ -42,6 +43,26 @@ def test_export_exact_numbers_and_evidence_round_trip():
     assert aws["score_exact"] is None and aws["criteria"][1]["status"] == "unknown"
     assert record["snapshots"]["pricing"]["file_sha256"]
     assert record["inputs_sha256"] == hashlib.sha256(canonical_json(inputs)).hexdigest()
+
+
+def test_export_preserves_supplied_disk_operation_quantity():
+    record = read_evaluation(body({**DEFAULT_WORKLOAD_FORM, "monthly_disk_operations": "25000"}))
+    assert record["inputs"]["workload"]["monthly_disk_operations"] == 25000
+    azure = next(row for row in record["alternatives"] if row["id"] == "azure_b2s")
+    assert azure["monthly_cost"]["complete"]
+    assert azure["monthly_cost"]["total"] == "55.75"
+
+
+def test_unsupplied_disk_operations_do_not_change_the_v1_workload_shape():
+    record = read_evaluation(body(DEFAULT_WORKLOAD_FORM))
+    assert "monthly_disk_operations" not in record["inputs"]["workload"]
+
+
+def test_live_pricing_exports_are_explicitly_non_replayable():
+    record = evaluation_record(run_decision(DEFAULT_WORKLOAD_FORM), live_pricing=True)
+    content = canonical_json(record)
+    assert read_evaluation(content)["pricing_mode"] == "live_non_replayable"
+    assert verify(content, historical=False) == "unavailable"
 
 
 def test_export_privacy_and_generic_errors():

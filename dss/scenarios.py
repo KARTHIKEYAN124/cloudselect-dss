@@ -101,9 +101,10 @@ WORKLOAD_SCENARIOS = {
 ALL_SCENARIOS = {**SCENARIOS, **WORKLOAD_SCENARIOS}
 
 
-def run_all_scenarios(scenarios: dict | None = None) -> list[dict]:
+def run_all_scenarios(scenarios: dict | None = None, alternatives: list[dict] | None = None) -> list[dict]:
     output = []
-    alternatives = load_priced_alternatives()
+    if alternatives is None:
+        alternatives = load_priced_alternatives()
     for key, spec in (SCENARIOS if scenarios is None else scenarios).items():
         decision = run_decision(spec["form"], alternatives)
         output.append({"key": key, **spec, "decision": decision})

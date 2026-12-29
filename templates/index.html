@@ -4,6 +4,7 @@
 <section class="hero">
   <h1>Which cloud VM fits your web app?</h1>
   <p class="lede">Enter your workload, set a budget and certification requirement, and decide how much each criterion matters. CloudSelect removes options that break a hard rule, scores the rest, and shows the reasoning behind every number.</p>
+  <p class="hint">Live pricing updates the three catalogued VM sizes; it does not discover additional sizes. Requirements above a listed size remain unmet.</p>
   <ul class="contenders" aria-label="Alternatives being compared">
     <li><span class="dot p-aws"></span>AWS EC2 t3.medium</li>
     <li><span class="dot p-azure"></span>Azure B2s</li>
@@ -28,7 +29,7 @@
       <div class="workload-input">
         <input type="number" id="{{ field.name }}" name="{{ field.name }}"
                min="{{ field.minimum }}" max="{{ field.maximum }}" step="{{ field.step }}"
-               value="{{ form[field.name] }}" data-workload-field required
+               value="{{ form[field.name] }}" data-workload-field {% if not field.optional %}required{% endif %}
                {% if field.unit %}aria-describedby="{{ field.name }}-unit"{% endif %}>
         {% if field.unit_field %}
         <select name="{{ field.unit_field }}" aria-label="{{ field.label }} unit" data-workload-field required>
@@ -43,6 +44,9 @@
       </div>
       {% if field.name == "monthly_runtime" %}
       <small>{{ estimation_month_hours }} hours is the default estimation month. Use the expected runtime for your workload.</small>
+      {% endif %}
+      {% if field.name == "monthly_disk_operations" %}
+      <small>Needed to price Azure SSD operations. Leave blank if unknown; its total will remain incomplete.</small>
       {% endif %}
     </div>
     {% endfor %}
