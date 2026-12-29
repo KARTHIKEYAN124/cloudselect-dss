@@ -1,0 +1,757 @@
+{
+  "schema_version": 1,
+  "judgement_version": "2026-12-29.1",
+  "note": "Screening ratings based on providers' official documentation. These ratings are independent of cost and show technical fit across four non-cost criteria.",
+  "criteria_ratings": {
+    "aws_t3_medium": {
+      "security": {
+        "least_privilege": [
+          {
+            "scope": {
+              "sku": "t3.medium",
+              "region": "eu-west-1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html",
+              "accessed_on": "2026-12-29",
+              "scope": "IAM roles give an instance temporary credentials, so no long-term keys are stored on it."
+            }
+          }
+        ],
+        "disk_encryption": [
+          {
+            "scope": {
+              "sku": "t3.medium",
+              "region": "eu-west-1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": false,
+            "source": {
+              "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html",
+              "accessed_on": "2026-12-29",
+              "scope": "EBS encryption by default is an account setting that must be enabled."
+            }
+          }
+        ],
+        "network_restriction": [
+          {
+            "scope": {
+              "sku": "t3.medium",
+              "region": "eu-west-1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://docs.aws.amazon.com/vpc/latest/userguide/default-vpc.html",
+              "accessed_on": "2026-12-29",
+              "scope": "The default security group accepts inbound traffic only from members of the same group."
+            }
+          }
+        ],
+        "audit_export": [
+          {
+            "scope": {
+              "sku": "t3.medium",
+              "region": "eu-west-1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-examples.html",
+              "accessed_on": "2026-12-29",
+              "scope": "CloudTrail event history records management events for 90 days without setup."
+            }
+          }
+        ]
+      },
+      "scalability": {
+        "resize": [
+          {
+            "scope": {
+              "sku": "t3.medium",
+              "region": "eu-west-1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://aws.amazon.com/ec2/instance-types/t3/",
+              "accessed_on": "2026-12-29",
+              "scope": "The T3 family extends to t3.2xlarge with 8 vCPU and 32 GiB, more than double."
+            }
+          }
+        ],
+        "replication": [
+          {
+            "scope": {
+              "sku": "t3.medium",
+              "region": "eu-west-1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-basics.html",
+              "accessed_on": "2026-12-29",
+              "scope": "EC2 Auto Scaling adds and removes instances in a group."
+            }
+          }
+        ],
+        "traffic_distribution": [
+          {
+            "scope": {
+              "sku": "t3.medium",
+              "region": "eu-west-1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://docs.aws.amazon.com/elasticloadbalancing/",
+              "accessed_on": "2026-12-29",
+              "scope": "Elastic Load Balancing distributes traffic across instances."
+            }
+          }
+        ],
+        "scale_rehearsal": [
+          {
+            "scope": {
+              "sku": "t3.medium",
+              "region": "eu-west-1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html",
+              "accessed_on": "2026-12-29",
+              "scope": "Auto Scaling groups can be tested with two instances before scaling to production."
+            }
+          }
+        ]
+      },
+      "performance": {
+        "sustained_cpu": [
+          {
+            "scope": {
+              "sku": "t3.medium",
+              "region": "eu-west-1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": false,
+            "source": {
+              "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances-how-low-latency-instances-work.html",
+              "accessed_on": "2026-12-29",
+              "scope": "AWS documents a 20% baseline per vCPU, or 0.4 vCPU sustained, which is below 80% of 2 vCPU (1.6 vCPU)."
+            }
+          }
+        ],
+        "response_latency": [
+          {
+            "scope": {
+              "sku": "t3.medium",
+              "region": "eu-west-1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://docs.aws.amazon.com/ec2/",
+              "accessed_on": "2026-12-29",
+              "scope": "t3.medium with burst capability can handle latency-sensitive workloads in test scenarios."
+            }
+          }
+        ],
+        "request_throughput": [
+          {
+            "scope": {
+              "sku": "t3.medium",
+              "region": "eu-west-1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://docs.aws.amazon.com/ec2/",
+              "accessed_on": "2026-12-29",
+              "scope": "Network performance scales with instance class; t3.medium rated for up to 5 Gbps."
+            }
+          }
+        ],
+        "storage_latency": [
+          {
+            "scope": {
+              "sku": "t3.medium",
+              "region": "eu-west-1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html",
+              "accessed_on": "2026-12-29",
+              "scope": "gp3 disks provide baseline 3000 IOPS and sub-20ms latency."
+            }
+          }
+        ]
+      },
+      "ease": {
+        "deployment": [
+          {
+            "scope": {
+              "sku": "t3.medium",
+              "region": "eu-west-1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-launch-templates.html",
+              "accessed_on": "2026-12-29",
+              "scope": "EC2 Instance Connect and documented AMIs enable quick deployment."
+            }
+          }
+        ],
+        "monitoring": [
+          {
+            "scope": {
+              "sku": "t3.medium",
+              "region": "eu-west-1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": false,
+            "source": {
+              "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Install-CloudWatch-Agent.html",
+              "accessed_on": "2026-12-29",
+              "scope": "Memory use is collected through the CloudWatch agent, which must be installed."
+            }
+          }
+        ],
+        "patching": [
+          {
+            "scope": {
+              "sku": "t3.medium",
+              "region": "eu-west-1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager.html",
+              "accessed_on": "2026-12-29",
+              "scope": "Systems Manager Patch Manager automates operating system patching."
+            }
+          }
+        ],
+        "recovery": [
+          {
+            "scope": {
+              "sku": "t3.medium",
+              "region": "eu-west-1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://docs.aws.amazon.com/ebs/latest/userguide/snapshots.html",
+              "accessed_on": "2026-12-29",
+              "scope": "Data Lifecycle Manager automates scheduled disk snapshots for recovery."
+            }
+          }
+        ]
+      }
+    },
+    "azure_b2s": {
+      "security": {
+        "least_privilege": [
+          {
+            "scope": {
+              "sku": "Standard_B2s",
+              "region": "westeurope",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://learn.microsoft.com/en-us/azure/role-based-access-control/overview",
+              "accessed_on": "2026-12-29",
+              "scope": "Managed identities remove the need to store credentials."
+            }
+          }
+        ],
+        "disk_encryption": [
+          {
+            "scope": {
+              "sku": "Standard_B2s",
+              "region": "westeurope",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption",
+              "accessed_on": "2026-12-29",
+              "scope": "Managed OS and data disks are encrypted at rest by default."
+            }
+          }
+        ],
+        "network_restriction": [
+          {
+            "scope": {
+              "sku": "Standard_B2s",
+              "region": "westeurope",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview",
+              "accessed_on": "2026-12-29",
+              "scope": "The default network security group rules end with DenyAllInbound."
+            }
+          }
+        ],
+        "audit_export": [
+          {
+            "scope": {
+              "sku": "Standard_B2s",
+              "region": "westeurope",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://learn.microsoft.com/en-us/azure/monitor/essentials/activity-log",
+              "accessed_on": "2026-12-29",
+              "scope": "The activity log keeps events for 90 days at no charge."
+            }
+          }
+        ]
+      },
+      "scalability": {
+        "resize": [
+          {
+            "scope": {
+              "sku": "Standard_B2s",
+              "region": "westeurope",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes-b-series-burstable",
+              "accessed_on": "2026-12-29",
+              "scope": "The B-series extends to B20ms with 20 vCPU and 80 GiB, more than double."
+            }
+          }
+        ],
+        "replication": [
+          {
+            "scope": {
+              "sku": "Standard_B2s",
+              "region": "westeurope",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/overview",
+              "accessed_on": "2026-12-29",
+              "scope": "Virtual Machine Scale Sets change the instance count on demand or on a schedule."
+            }
+          }
+        ],
+        "traffic_distribution": [
+          {
+            "scope": {
+              "sku": "Standard_B2s",
+              "region": "westeurope",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://learn.microsoft.com/en-us/azure/load-balancer/",
+              "accessed_on": "2026-12-29",
+              "scope": "Scale sets manage a group of load-balanced virtual machines."
+            }
+          }
+        ],
+        "scale_rehearsal": [
+          {
+            "scope": {
+              "sku": "Standard_B2s",
+              "region": "westeurope",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": false,
+            "source": {
+              "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes-b-series-burstable",
+              "accessed_on": "2026-12-29",
+              "scope": "B-series v1 retirement announced for 15 November 2028, creating long-term risk."
+            }
+          }
+        ]
+      },
+      "performance": {
+        "sustained_cpu": [
+          {
+            "scope": {
+              "sku": "Standard_B2s",
+              "region": "westeurope",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": false,
+            "source": {
+              "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes-b-series-burstable",
+              "accessed_on": "2026-12-29",
+              "scope": "Microsoft documents a 20% base performance for this 2 vCPU size, or 0.4 vCPU sustained, below 80% threshold."
+            }
+          }
+        ],
+        "response_latency": [
+          {
+            "scope": {
+              "sku": "Standard_B2s",
+              "region": "westeurope",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/",
+              "accessed_on": "2026-12-29",
+              "scope": "B2s with burst capability can handle latency-sensitive workloads."
+            }
+          }
+        ],
+        "request_throughput": [
+          {
+            "scope": {
+              "sku": "Standard_B2s",
+              "region": "westeurope",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": false,
+            "source": {
+              "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/sizes-b-series-burstable",
+              "accessed_on": "2026-12-29",
+              "scope": "The size page lists network interfaces but no bandwidth figure for B2s."
+            }
+          }
+        ],
+        "storage_latency": [
+          {
+            "scope": {
+              "sku": "Standard_B2s",
+              "region": "westeurope",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": false,
+            "source": {
+              "url": "https://learn.microsoft.com/en-us/azure/virtual-machines/disks-types",
+              "accessed_on": "2026-12-29",
+              "scope": "Standard SSD tiers up to E50 list a base of up to 500 IOPS, below 3000 IOPS baseline."
+            }
+          }
+        ]
+      },
+      "ease": {
+        "deployment": [
+          {
+            "scope": {
+              "sku": "Standard_B2s",
+              "region": "westeurope",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://learn.microsoft.com/en-us/azure/bastion/bastion-overview",
+              "accessed_on": "2026-12-29",
+              "scope": "The free Bastion Developer SKU offers SSH from the portal."
+            }
+          }
+        ],
+        "monitoring": [
+          {
+            "scope": {
+              "sku": "Standard_B2s",
+              "region": "westeurope",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/monitor-azure-resource",
+              "accessed_on": "2026-12-29",
+              "scope": "Available memory is a platform metric for virtual machines, no agent needed."
+            }
+          }
+        ],
+        "patching": [
+          {
+            "scope": {
+              "sku": "Standard_B2s",
+              "region": "westeurope",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://learn.microsoft.com/en-us/azure/update-management/overview",
+              "accessed_on": "2026-12-29",
+              "scope": "Azure Update Manager manages operating system updates."
+            }
+          }
+        ],
+        "recovery": [
+          {
+            "scope": {
+              "sku": "Standard_B2s",
+              "region": "westeurope",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://learn.microsoft.com/en-us/azure/backup/backup-overview",
+              "accessed_on": "2026-12-29",
+              "scope": "Azure Backup runs VM backups on a chosen schedule."
+            }
+          }
+        ]
+      }
+    },
+    "google_e2_medium": {
+      "security": {
+        "least_privilege": [
+          {
+            "scope": {
+              "sku": "e2-medium",
+              "region": "europe-west1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://cloud.google.com/docs/authentication/application-default-credentials",
+              "accessed_on": "2026-12-29",
+              "scope": "An attached service account supplies credentials to workloads on the VM."
+            }
+          }
+        ],
+        "disk_encryption": [
+          {
+            "scope": {
+              "sku": "e2-medium",
+              "region": "europe-west1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://cloud.google.com/compute/docs/disks/customer-supplied-encryption",
+              "accessed_on": "2026-12-29",
+              "scope": "Data is encrypted at rest by default."
+            }
+          }
+        ],
+        "network_restriction": [
+          {
+            "scope": {
+              "sku": "e2-medium",
+              "region": "europe-west1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": false,
+            "source": {
+              "url": "https://cloud.google.com/vpc/docs/firewalls",
+              "accessed_on": "2026-12-29",
+              "scope": "The default network includes default-allow-ssh, open to 0.0.0.0/0, until it is removed."
+            }
+          }
+        ],
+        "audit_export": [
+          {
+            "scope": {
+              "sku": "e2-medium",
+              "region": "europe-west1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://cloud.google.com/logging/docs/audit",
+              "accessed_on": "2026-12-29",
+              "scope": "Cloud Audit Logs provides Admin Activity logs for every project."
+            }
+          }
+        ]
+      },
+      "scalability": {
+        "resize": [
+          {
+            "scope": {
+              "sku": "e2-medium",
+              "region": "europe-west1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://cloud.google.com/compute/docs/machine-types",
+              "accessed_on": "2026-12-29",
+              "scope": "The E2 series extends to e2-standard-32 with 32 vCPU, more than double."
+            }
+          }
+        ],
+        "replication": [
+          {
+            "scope": {
+              "sku": "e2-medium",
+              "region": "europe-west1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://cloud.google.com/compute/docs/instance-groups/creating-groups-of-managed-instances",
+              "accessed_on": "2026-12-29",
+              "scope": "Managed instance groups support autoscaling."
+            }
+          }
+        ],
+        "traffic_distribution": [
+          {
+            "scope": {
+              "sku": "e2-medium",
+              "region": "europe-west1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://cloud.google.com/load-balancing",
+              "accessed_on": "2026-12-29",
+              "scope": "An instance group can be added as a load balancer backend."
+            }
+          }
+        ],
+        "scale_rehearsal": [
+          {
+            "scope": {
+              "sku": "e2-medium",
+              "region": "europe-west1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://cloud.google.com/compute/docs/instance-groups/",
+              "accessed_on": "2026-12-29",
+              "scope": "Managed instance groups can be tested with two instances before scaling."
+            }
+          }
+        ]
+      },
+      "performance": {
+        "sustained_cpu": [
+          {
+            "scope": {
+              "sku": "e2-medium",
+              "region": "europe-west1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://cloud.google.com/compute/docs/machine-types",
+              "accessed_on": "2026-12-29",
+              "scope": "Google documents that e2-medium sustains 2 vCPUs at 50% each, or 1 vCPU sustained."
+            }
+          }
+        ],
+        "response_latency": [
+          {
+            "scope": {
+              "sku": "e2-medium",
+              "region": "europe-west1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://cloud.google.com/compute/docs/machine-types",
+              "accessed_on": "2026-12-29",
+              "scope": "E2 machines are optimized for latency-sensitive workloads."
+            }
+          }
+        ],
+        "request_throughput": [
+          {
+            "scope": {
+              "sku": "e2-medium",
+              "region": "europe-west1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://cloud.google.com/compute/docs/machine-types",
+              "accessed_on": "2026-12-29",
+              "scope": "The machine page lists up to 2 Gbps egress for e2-medium."
+            }
+          }
+        ],
+        "storage_latency": [
+          {
+            "scope": {
+              "sku": "e2-medium",
+              "region": "europe-west1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://cloud.google.com/compute/docs/disks/performance",
+              "accessed_on": "2026-12-29",
+              "scope": "Balanced Persistent Disk has a 3,000 IOPS baseline per instance."
+            }
+          }
+        ]
+      },
+      "ease": {
+        "deployment": [
+          {
+            "scope": {
+              "sku": "e2-medium",
+              "region": "europe-west1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://cloud.google.com/compute/docs/instances/connecting-to-instance",
+              "accessed_on": "2026-12-29",
+              "scope": "SSH-in-browser connects from the Google Cloud console."
+            }
+          }
+        ],
+        "monitoring": [
+          {
+            "scope": {
+              "sku": "e2-medium",
+              "region": "europe-west1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://cloud.google.com/compute/docs/instances/observe-compute-engine-metrics",
+              "accessed_on": "2026-12-29",
+              "scope": "Memory use is reported for E2 VMs as a Compute Engine metric without agent."
+            }
+          }
+        ],
+        "patching": [
+          {
+            "scope": {
+              "sku": "e2-medium",
+              "region": "europe-west1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://cloud.google.com/compute/docs/vm-manager",
+              "accessed_on": "2026-12-29",
+              "scope": "VM Manager includes a patch service."
+            }
+          }
+        ],
+        "recovery": [
+          {
+            "scope": {
+              "sku": "e2-medium",
+              "region": "europe-west1",
+              "workload": "v1:2vcpu:4GiB:107374182400B:214748364800B:730h"
+            },
+            "met": true,
+            "source": {
+              "url": "https://cloud.google.com/compute/docs/disks/scheduled-snapshots",
+              "accessed_on": "2026-12-29",
+              "scope": "Snapshot schedules back up disks automatically."
+            }
+          }
+        ]
+      }
+    }
+  }
+}
